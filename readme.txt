@@ -4,7 +4,7 @@ Tags: cookies, gdpr, rgpd, consent, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,14 +19,14 @@ A diferencia de otras soluciones que limitan funciones esenciales o cobran por n
 = Características principales =
 
 * **100% Gratuito y Sin Límites (Sin versión Pro ni suscripciones):** Todas las funciones están incluidas sin coste, sin límites de páginas vistas mensuales, sin marcas de agua obligatorias y sin conectar tu web a paneles de control externos de pago.
-* **Cumplimiento en dos capas (Directrices de la AEPD y RGPD):** Banner inicial de primera capa con botones de «Aceptar todo» y «Rechazar todo» de idéntico tamaño, color y relevancia visual (cero patrones oscuros), más un botón de «Ajustes» en tercera posición.
-* **Modal de preferencias multipestaña (Segunda capa):** Ventana emergente con pestañas de Consentimiento, Detalles y Acerca de las cookies, interruptores granulares por categoría y botón de cierre (X) en la esquina superior derecha.
-* **Bloqueo preventivo de scripts e iframes:** Intercepta automáticamente los scripts no esenciales (analítica, píxeles publicitarios, mapas de calor) y los iframes externos (YouTube, Vimeo, Google Maps) con marcadores de posición (*placeholders*) hasta que el visitante otorga su consentimiento explícito.
+* **Cumplimiento en dos capas (Directrices de la AEPD y RGPD):** Banner inicial de primera capa con botones de «Aceptar todas» y «Rechazar todas» de idéntico tamaño, color y relevancia visual (cero patrones oscuros), más un botón de «Ajustes» en tercera posición.
+* **Modal de preferencias multipestaña (Segunda capa):** Ventana emergente con pestañas de Consentimiento, Detalles y Acerca de las cookies, interruptores granulares por categoría (Necesarias, Preferencias, Estadísticas, Marketing) y botón de cierre (X) en la esquina superior derecha.
+* **Bloqueo preventivo de scripts e iframes:** Intercepta automáticamente los scripts no esenciales (analítica, píxeles publicitarios, mapas de calor) y los iframes externos (YouTube, Vimeo, Google Maps) hasta que el visitante otorga su consentimiento explícito.
 * **Google Consent Mode v2 nativo:** Emite las señales por defecto y actualizadas (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` y `personalization_storage`) directamente en el `<head>`.
 * **Catálogo híbrido de cookies (Escáner automático WP-Cron + Editor manual):** Escanea periódicamente el HTML de tu sitio y las cookies activas mediante WP-Cron (diaria, semanal o mensualmente), permitiéndote además añadir, editar o eliminar cookies de forma manual.
 * **Registro de auditoría RGPD en base de datos:** Registra cada consentimiento del usuario en tu propia base de datos con un UUID único y dirección IP anonimizada, listo para exportar en formato CSV ante cualquier inspección o requerimiento legal.
 * **Optimizado para WPO y Core Web Vitals:** Código limpio, ultraligero y sin dependencias externas pesadas para no penalizar la velocidad de carga ni provocar saltos de diseño (CLS).
-* **Diseño, colores y textos 100% personalizables:** Adapta los colores de botones, fondos, tipografías (heredando la de tu tema o usando Google Fonts), logotipo y cada texto del banner y del modal para integrarlo con la identidad visual de tu web.
+* **Diseño, colores y textos 100% personalizables:** Adapta los colores de botones, fondos, bordes, radios de esquina, tipografías (heredando la de tu tema o usando Google Fonts), logotipo y cada texto del banner y del modal.
 * **Shortcodes integrados:** Utiliza `[rgcookies_link]` para reabrir el modal de preferencias desde cualquier lugar y `[rgcookies_declaration]` para mostrar la tabla categorizada de declaración de cookies en tu página de Política de Cookies.
 
 = Servicios externos =
@@ -53,7 +53,7 @@ Este plugin no envía ningún dato a servidores externos por sí mismo. Sin emba
 Es completamente gratuito. No existe versión Pro, ni pagos ocultos, ni suscripciones mensuales, ni límites por volumen de visitas o páginas vistas. Todas las funcionalidades avanzadas (Google Consent Mode v2, bloqueo automático de scripts e iframes, escáner híbrido WP-Cron y registro de auditoría exportable a CSV) están incluidas y desbloqueadas para todos los usuarios.
 
 = ¿Cumple con las directrices actuales de la AEPD y el RGPD europeo? =
-Sí. Cookiemator ha sido diseñado siguiendo los criterios técnicos de la Agencia Española de Protección de Datos (AEPD) y el RGPD: botones de «Aceptar todo» y «Rechazar todo» en la primera capa con idéntica prominencia visual, bloqueo preventivo real antes del consentimiento, selección granular por categorías y registro de pruebas de consentimiento.
+Sí. Cookiemator ha sido diseñado siguiendo los criterios técnicos de la Agencia Española de Protección de Datos (AEPD) y el RGPD: botones de «Aceptar todas» y «Rechazar todas» en la primera capa con idéntica prominencia visual, bloqueo preventivo real antes del consentimiento, selección granular por categorías y registro de pruebas de consentimiento.
 
 = ¿Necesito crear una cuenta en algún servicio externo o pagar una cuota mensual? =
 No. El plugin es 100% autónomo (self-hosted). Todo el procesamiento, el catálogo de cookies y el registro de auditoría se guardan directamente en tu propia instalación de WordPress, sin depender de plataformas externas ni compartir datos de tus visitantes con terceros.
@@ -72,15 +72,18 @@ Inserta el shortcode `[rgcookies_declaration]` dentro del contenido de tu págin
 
 == Screenshots ==
 
-1. Panel de ajustes de administración para la personalización de diseño, colores y tipografía.
-2. Catálogo híbrido de cookies con escáner periódico automático y editor de tabla manual.
-3. Registro de auditoría de consentimiento RGPD con exportación a CSV.
-4. Banner de cookies de primera capa y modal de preferencias de segunda capa.
+1. Panel de ajustes de administración para la personalización de diseño, logotipo, colores, bordes y tipografía.
+2. Catálogo híbrido de cookies con escáner periódico automático, editor de tabla manual y vista previa agrupada.
+3. Registro de auditoría de consentimiento RGPD en base de datos con exportación directa a CSV.
+4. Modal de preferencias de cookies multipestaña con selección granular por categorías y botones simétricos.
 
 == Changelog ==
 
+= 1.0.7 =
+* Añadidas capturas de pantalla oficiales, nuevos recursos gráficos y documentación completa en español.
+
 = 1.0.6 =
-* Actualización de recursos gráficos e información detallada del repositorio en español.
+* Mejoras de estabilidad y optimización general del escáner y del registro de auditoría.
 
 = 1.0.2 =
 * Actualizado el nombre y el slug del plugin para su envío a WordPress.org.

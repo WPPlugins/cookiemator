@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cookiemator
  * Description: Gestión avanzada de cookies RGPD/AEPD en 2 capas con bloqueo preventivo, Consent Mode v2, escáner híbrido (automático/manual), tareas programadas WP-Cron y auditoría de consentimientos.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: RaMGoN
@@ -861,13 +861,15 @@ class RGCOOKIES_Consent_Manager {
 			}
 			return rtrim( $escaped_text, " 	
 
- ." ) . ' ' . $anchor . '.';
+ 
+." ) . ' ' . $anchor . '.';
 		}
 
 		if ( false === stripos( $escaped_text, $escaped_link_label ) ) {
 			return rtrim( $escaped_text, " 	
 
- ." ) . ' ' . $escaped_link_label . '.';
+ 
+." ) . ' ' . $escaped_link_label . '.';
 		}
 
 		return $escaped_text;
@@ -1057,7 +1059,7 @@ class RGCOOKIES_Consent_Manager {
 		<div class="wrap rgcookies-admin-wrap">
 			<h1 style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
 				<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 20 20" style="flex-shrink:0;"><path fill="#3c434a" fill-rule="evenodd" d="M10 1L3 4v5.5c0 4.8 3 9.1 7 10.5 4-1.4 7-5.7 7-10.5V4l-7-3zm0 5a4.5 4.5 0 1 0 4.4 5.3 2 2 0 0 1-2.1-2.1 1.8 1.8 0 0 1-1.6-1.6A2 2 0 0 1 10 6zm-1.5 2.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm2.5 2.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm-3 1.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"/></svg>
-				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.0.6 por <strong>RaMGoN</strong></small></span>
+				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.0.7 por <strong>RaMGoN</strong></small></span>
 			</h1>
 			<p style="margin-top:0;color:#475569;">Gestión avanzada de privacidad en 2 capas (<strong>Guía AEPD / RGPD</strong>) con <strong>Escáner Automático Periódico</strong> y bloqueo preventivo.</p>
 
