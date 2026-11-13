@@ -4,7 +4,7 @@ Tags: cookies, gdpr, rgpd, consent, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,8 +79,11 @@ Inserta el shortcode `[rgcookies_declaration]` dentro del contenido de tu págin
 
 == Changelog ==
 
+= 1.0.8 =
+* Nuevos iconos vectoriales integrados en el panel de administración (menú lateral y cabecera), capturas de pantalla oficiales y documentación completa en español.
+
 = 1.0.7 =
-* Añadidas capturas de pantalla oficiales, nuevos recursos gráficos y documentación completa en español.
+* Ajustes de interfaz y recursos gráficos.
 
 = 1.0.6 =
 * Mejoras de estabilidad y optimización general del escáner y del registro de auditoría.

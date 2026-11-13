@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cookiemator
  * Description: Gestión avanzada de cookies RGPD/AEPD en 2 capas con bloqueo preventivo, Consent Mode v2, escáner híbrido (automático/manual), tareas programadas WP-Cron y auditoría de consentimientos.
- * Version: 1.0.7
+ * Version: 1.0.8
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: RaMGoN
@@ -36,6 +36,8 @@ class RGCOOKIES_Consent_Manager {
 
 		// Administración
 		add_action( 'admin_menu', [ $this, 'add_admin_menu' ] );
+		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), [ $this, 'add_plugin_action_links' ] );
+		add_filter( 'plugin_action_links', [ $this, 'add_plugin_action_links_fallback' ], 10, 2 );
 		add_action( 'admin_init', [ $this, 'register_settings' ] );
 		add_action( 'admin_init', [ $this, 'handle_log_actions' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
@@ -95,8 +97,8 @@ class RGCOOKIES_Consent_Manager {
 		if ( function_exists( 'wp_enqueue_media' ) ) {
 			wp_enqueue_media();
 		}
-		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.0.6' );
-		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.0.6', true );
+		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.0.8' );
+		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.0.8', true );
 		wp_localize_script( 'rgcookies-admin', 'RAMGONCookieConsentAdmin', [
 			'optionName' => $this->option_name,
 			'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
@@ -112,7 +114,7 @@ class RGCOOKIES_Consent_Manager {
 			$font_url = add_query_arg( [ 'family' => $font_slug, 'display' => 'swap' ], 'https://fonts.googleapis.com/css2' );
 			wp_enqueue_style( 'rgcookies-google-font', esc_url_raw( $font_url ), [], '1.0.2' );
 		}
-		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.0.6' );
+		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.0.8' );
 		$font = in_array( $settings['font_family'], $custom_fonts, true ) ? $settings['font_family'] . ', system-ui, -apple-system, sans-serif' : 'inherit';
 		$modal_width = 'compact' === $settings['banner_size'] ? '560px' : ( 'wide' === $settings['banner_size'] ? '900px' : '740px' );
 		$logo_height = min( 100, max( 20, absint( $settings['logo_height'] ) ) );
@@ -129,8 +131,8 @@ class RGCOOKIES_Consent_Manager {
 		}
 		$css_vars .= '}';
 		wp_add_inline_style( 'rgcookies-frontend', $css_vars );
-		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.0.6', false );
-		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.0.6', true );
+		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.0.8', false );
+		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.0.8', true );
 		wp_localize_script( 'rgcookies-consent-mode', 'RAMGonConsentMode', [
 			'enabled' => ! empty( $settings['enable_gcm_v2'] ) && '1' === $settings['enable_gcm_v2'],
 			'urlPassthrough' => ! empty( $settings['gcm_url_passthrough'] ) && '1' === $settings['gcm_url_passthrough'],
@@ -1031,7 +1033,7 @@ class RGCOOKIES_Consent_Manager {
 	}
 
 	public function add_admin_menu() {
-		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="#a7aaad" fill-rule="evenodd" d="M10 1L3 4v5.5c0 4.8 3 9.1 7 10.5 4-1.4 7-5.7 7-10.5V4l-7-3zm0 5a4.5 4.5 0 1 0 4.4 5.3 2 2 0 0 1-2.1-2.1 1.8 1.8 0 0 1-1.6-1.6A2 2 0 0 1 10 6zm-1.5 2.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm2.5 2.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm-3 1.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"/></svg>';
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 42 180 172"><path fill="#a7aaad" fill-rule="evenodd" d="M 157.98 54.55 A 35 35 0 0 0 180.00 114.94 A 26 26 0 0 0 186.64 132.35 A 37.5 37.5 0 0 0 154.23 199.22 A 80 80 0 1 1 157.98 54.55 Z M 117.0 84.0 a 12.0 12.0 0 1 0 24.0 0 a 12.0 12.0 0 1 0 -24.0 0 Z M 76.0 101.0 a 15.0 15.0 0 1 0 30.0 0 a 15.0 15.0 0 1 0 -30.0 0 Z M 102.5 129.0 a 15.5 15.5 0 1 0 31.0 0 a 15.5 15.5 0 1 0 -31.0 0 Z M 70.0 143.0 a 14.0 14.0 0 1 0 28.0 0 a 14.0 14.0 0 1 0 -28.0 0 Z M 99.5 166.0 a 12.5 12.5 0 1 0 25.0 0 a 12.5 12.5 0 1 0 -25.0 0 Z M 144.5 168.0 a 30.5 30.5 0 1 0 61.0 0 a 30.5 30.5 0 1 0 -61.0 0 Z M 164.47 165.53 L 171.00 172.06 L 186.53 156.53 A 4.20 4.20 0 1 1 192.47 162.47 L 173.97 180.97 A 4.20 4.20 0 0 1 168.03 180.97 L 158.53 171.47 A 4.20 4.20 0 1 1 164.47 165.53 Z"/></svg>';
 		$plugin_icon_svg = 'data:image/svg+xml;base64,' . base64_encode( $svg );
 
 		add_menu_page(
@@ -1043,6 +1045,21 @@ class RGCOOKIES_Consent_Manager {
 			$plugin_icon_svg,
 			81
 		);
+	}
+
+	public function add_plugin_action_links( $links ) {
+		if ( ! isset( $links['settings'] ) ) {
+			$settings_link = '<a href="' . esc_url( admin_url( 'admin.php?page=cookiemator' ) ) . '">Ajustes</a>';
+			$links = array_merge( [ 'settings' => $settings_link ], $links );
+		}
+		return $links;
+	}
+
+	public function add_plugin_action_links_fallback( $links, $plugin_file ) {
+		if ( plugin_basename( __FILE__ ) === $plugin_file || false !== strpos( $plugin_file, 'cookiemator' ) ) {
+			return $this->add_plugin_action_links( $links );
+		}
+		return $links;
 	}
 
 	public function register_settings() {
@@ -1058,8 +1075,44 @@ class RGCOOKIES_Consent_Manager {
 
 		<div class="wrap rgcookies-admin-wrap">
 			<h1 style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-				<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 20 20" style="flex-shrink:0;"><path fill="#3c434a" fill-rule="evenodd" d="M10 1L3 4v5.5c0 4.8 3 9.1 7 10.5 4-1.4 7-5.7 7-10.5V4l-7-3zm0 5a4.5 4.5 0 1 0 4.4 5.3 2 2 0 0 1-2.1-2.1 1.8 1.8 0 0 1-1.6-1.6A2 2 0 0 1 10 6zm-1.5 2.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm2.5 2.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm-3 1.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"/></svg>
-				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.0.7 por <strong>RaMGoN</strong></small></span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 42 180 172" width="32" height="32" fill="none" style="flex-shrink:0;">
+					<defs>
+						<mask id="rgcookies-header-bite-mask">
+							<rect x="0" y="0" width="256" height="256" fill="white"/>
+							<circle cx="182" cy="80" r="35" fill="black"/>
+							<circle cx="206" cy="115" r="26" fill="black"/>
+							<circle cx="175" cy="168" r="37.5" fill="black"/>
+						</mask>
+						<clipPath id="rgcookies-header-inner-clip">
+							<circle cx="122" cy="126" r="73.5"/>
+						</clipPath>
+					</defs>
+					<g mask="url(#rgcookies-header-bite-mask)">
+						<circle cx="122" cy="126" r="80" fill="#d97706"/>
+						<circle cx="122" cy="126" r="73.5" fill="#f5b82e"/>
+						<g clip-path="url(#rgcookies-header-inner-clip)">
+							<circle cx="128" cy="132" r="73.5" fill="#fbd051"/>
+							<circle cx="125" cy="129" r="69" fill="#f5b82e"/>
+							<path d="M 164 56 A 70 70 0 0 1 112 199 A 73.5 73.5 0 0 0 195.5 126 A 73.5 73.5 0 0 0 164 56 Z" fill="#e59a15"/>
+						</g>
+						<circle cx="129" cy="84" r="12" fill="#5a270f"/>
+						<circle cx="126" cy="81" r="4" fill="#753617"/>
+						<circle cx="91" cy="101" r="15" fill="#5a270f"/>
+						<circle cx="87" cy="97" r="5" fill="#753617"/>
+						<circle cx="118" cy="129" r="15.5" fill="#5a270f"/>
+						<circle cx="114" cy="125" r="5" fill="#753617"/>
+						<circle cx="84" cy="143" r="14" fill="#5a270f"/>
+						<circle cx="80" cy="139" r="4.6" fill="#753617"/>
+						<circle cx="112" cy="166" r="12.5" fill="#5a270f"/>
+						<circle cx="109" cy="163" r="4.2" fill="#753617"/>
+						<circle cx="152" cy="146" r="13" fill="#5a270f"/>
+						<circle cx="148.5" cy="142.5" r="4.3" fill="#753617"/>
+					</g>
+					<circle cx="175" cy="168" r="30.5" fill="#0ebd81"/>
+					<path d="M 151 154 A 27 27 0 0 1 199 154 A 28 26 0 0 0 151 154 Z" fill="#34d399" opacity="0.35"/>
+					<path d="M 161.5 168.5 L 171 178 L 189.5 159.5" fill="none" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.0.8 por <strong>RaMGoN</strong></small></span>
 			</h1>
 			<p style="margin-top:0;color:#475569;">Gestión avanzada de privacidad en 2 capas (<strong>Guía AEPD / RGPD</strong>) con <strong>Escáner Automático Periódico</strong> y bloqueo preventivo.</p>
 
