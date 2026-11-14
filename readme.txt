@@ -4,7 +4,7 @@ Tags: cookies, gdpr, rgpd, consent, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,10 @@ Inserta el shortcode `[rgcookies_declaration]` dentro del contenido de tu págin
 4. Modal de preferencias de cookies multipestaña con selección granular por categorías y botones simétricos.
 
 == Changelog ==
+
+= 1.1.0 =
+* Mejora de accesibilidad (WCAG) y SEO para Google PageSpeed Insights: reemplazadas las etiquetas `<h4>` del título del banner y del modal por contenedores semánticos neutros `<div>` para evitar saltos en la jerarquía de encabezados de la página.
+* Ajustado el estilo del enlace directo «Ajustes» en el listado de plugins de WordPress.
 
 = 1.0.9 =
 * Añadido acceso directo «Ajustes» en el listado de plugins de WordPress con el estilo nativo del escritorio.
