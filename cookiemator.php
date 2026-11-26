@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cookiemator
  * Description: Gestión avanzada de cookies RGPD/AEPD en 2 capas con bloqueo preventivo, Consent Mode v2, escáner híbrido (automático/manual), tareas programadas WP-Cron y auditoría de consentimientos.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: RaMGoN
@@ -96,8 +96,8 @@ class RGCOOKIES_Consent_Manager {
 		if ( function_exists( 'wp_enqueue_media' ) ) {
 			wp_enqueue_media();
 		}
-		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.1.0' );
-		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.1.0', true );
+		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.1.1' );
+		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.1.1', true );
 		wp_localize_script( 'rgcookies-admin', 'RAMGONCookieConsentAdmin', [
 			'optionName' => $this->option_name,
 			'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
@@ -113,7 +113,7 @@ class RGCOOKIES_Consent_Manager {
 			$font_url = add_query_arg( [ 'family' => $font_slug, 'display' => 'swap' ], 'https://fonts.googleapis.com/css2' );
 			wp_enqueue_style( 'rgcookies-google-font', esc_url_raw( $font_url ), [], '1.0.2' );
 		}
-		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.1.0' );
+		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.1.1' );
 		$font = in_array( $settings['font_family'], $custom_fonts, true ) ? $settings['font_family'] . ', system-ui, -apple-system, sans-serif' : 'inherit';
 		$modal_width = 'compact' === $settings['banner_size'] ? '560px' : ( 'wide' === $settings['banner_size'] ? '900px' : '740px' );
 		$logo_height = min( 100, max( 20, absint( $settings['logo_height'] ) ) );
@@ -130,8 +130,8 @@ class RGCOOKIES_Consent_Manager {
 		}
 		$css_vars .= '}';
 		wp_add_inline_style( 'rgcookies-frontend', $css_vars );
-		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.1.0', false );
-		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.1.0', true );
+		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.1.1', false );
+		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.1.1', true );
 		wp_localize_script( 'rgcookies-consent-mode', 'RAMGonConsentMode', [
 			'enabled' => ! empty( $settings['enable_gcm_v2'] ) && '1' === $settings['enable_gcm_v2'],
 			'urlPassthrough' => ! empty( $settings['gcm_url_passthrough'] ) && '1' === $settings['gcm_url_passthrough'],
@@ -1102,7 +1102,7 @@ class RGCOOKIES_Consent_Manager {
 					<path d="M 151 154 A 27 27 0 0 1 199 154 A 28 26 0 0 0 151 154 Z" fill="#34d399" opacity="0.35"/>
 					<path d="M 161.5 168.5 L 171 178 L 189.5 159.5" fill="none" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
 				</svg>
-				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.1.0 por <strong>RaMGoN</strong></small></span>
+				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.1.1 por <strong>RaMGoN</strong></small></span>
 			</h1>
 			<p style="margin-top:0;color:#475569;">Gestión avanzada de privacidad en 2 capas (<strong>Guía AEPD / RGPD</strong>) con <strong>Escáner Automático Periódico</strong> y bloqueo preventivo.</p>
 
@@ -1839,7 +1839,7 @@ class RGCOOKIES_Consent_Manager {
 				'limit_response_size' => 1048576,
 				'sslverify'           => false,
 				'headers'             => [
-					'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Cookiemator-Scanner/1.1.0',
+					'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Cookiemator-Scanner/1.1.1',
 					'Accept'        => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
 					'Cache-Control' => 'no-cache',
 				],

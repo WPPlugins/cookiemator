@@ -2,103 +2,108 @@
 Contributors: ramgonzalvez
 Tags: cookies, gdpr, rgpd, consent, privacy
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Gestión avanzada de consentimiento de cookies RGPD/AEPD de 2 capas 100% gratuita con bloqueo preventivo, Consent Mode v2, escáner y auditoría.
+100% free two-layer GDPR/AEPD cookie consent with preventive blocking, Google Consent Mode v2, cookie scanner and audit log.
 
 == Description ==
 
-**Cookiemator** es una solución ligera, completa, autoalojada y **100% gratuita** diseñada para cumplir con el RGPD europeo (GDPR), la directiva ePrivacy y las directrices sobre cookies de la AEPD española en WordPress, sin depender de suscripciones mensuales externas ni versiones de pago.
+**Cookiemator** is a lightweight, complete, self-hosted and **100% free** solution designed to comply with the European GDPR, the ePrivacy Directive and the cookie guidelines of the Spanish Data Protection Agency (AEPD) on WordPress, with no external monthly subscriptions and no paid versions.
 
-A diferencia de otras soluciones que limitan funciones esenciales o cobran por número de visitas, Cookiemator ofrece todas sus herramientas avanzadas desbloqueadas desde el primer momento, manteniendo los datos en tu propio servidor y cuidando el rendimiento de tu web.
+Unlike other solutions that limit essential features or charge per number of visits, Cookiemator offers all of its advanced tools unlocked from day one, keeping the data on your own server and taking care of your site's performance.
 
-= Características principales =
+= Main features =
 
-* **100% Gratuito y Sin Límites (Sin versión Pro ni suscripciones):** Todas las funciones están incluidas sin coste, sin límites de páginas vistas mensuales, sin marcas de agua obligatorias y sin conectar tu web a paneles de control externos de pago.
-* **Cumplimiento en dos capas (Directrices de la AEPD y RGPD):** Banner inicial de primera capa con botones de «Aceptar todas» y «Rechazar todas» de idéntico tamaño, color y relevancia visual (cero patrones oscuros), más un botón de «Ajustes» en tercera posición.
-* **Modal de preferencias multipestaña (Segunda capa):** Ventana emergente con pestañas de Consentimiento, Detalles y Acerca de las cookies, interruptores granulares por categoría (Necesarias, Preferencias, Estadísticas, Marketing) y botón de cierre (X) en la esquina superior derecha.
-* **Bloqueo preventivo de scripts e iframes:** Intercepta automáticamente los scripts no esenciales (analítica, píxeles publicitarios, mapas de calor) y los iframes externos (YouTube, Vimeo, Google Maps) hasta que el visitante otorga su consentimiento explícito.
-* **Google Consent Mode v2 nativo:** Emite las señales por defecto y actualizadas (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` y `personalization_storage`) directamente en el `<head>`.
-* **Catálogo híbrido de cookies (Escáner automático WP-Cron + Editor manual):** Escanea periódicamente el HTML de tu sitio y las cookies activas mediante WP-Cron (diaria, semanal o mensualmente), permitiéndote además añadir, editar o eliminar cookies de forma manual.
-* **Registro de auditoría RGPD en base de datos:** Registra cada consentimiento del usuario en tu propia base de datos con un UUID único y dirección IP anonimizada, listo para exportar en formato CSV ante cualquier inspección o requerimiento legal.
-* **Optimizado para WPO y Core Web Vitals:** Código limpio, ultraligero y sin dependencias externas pesadas para no penalizar la velocidad de carga ni provocar saltos de diseño (CLS).
-* **Diseño, colores y textos 100% personalizables:** Adapta los colores de botones, fondos, bordes, radios de esquina, tipografías (heredando la de tu tema o usando Google Fonts), logotipo y cada texto del banner y del modal.
-* **Shortcodes integrados:** Utiliza `[rgcookies_link]` para reabrir el modal de preferencias desde cualquier lugar y `[rgcookies_declaration]` para mostrar la tabla categorizada de declaración de cookies en tu página de Política de Cookies.
+* **100% free and unlimited (no Pro version, no subscriptions):** All features are included at no cost, with no monthly pageview limits, no mandatory watermarks and no need to connect your site to external paid dashboards.
+* **Two-layer compliance (AEPD and GDPR guidelines):** First-layer banner with "Accept all" and "Reject all" buttons of identical size, color and visual prominence (no dark patterns), plus a "Settings" button in third position.
+* **Multi-tab preferences modal (second layer):** Pop-up window with Consent, Details and About cookies tabs, granular toggles per category (Necessary, Preferences, Statistics, Marketing) and a close (X) button in the top right corner.
+* **Preventive blocking of scripts and iframes:** Automatically intercepts non-essential scripts (analytics, advertising pixels, heatmaps) and external iframes (YouTube, Vimeo, Google Maps) until the visitor gives explicit consent.
+* **Native Google Consent Mode v2:** Emits the default and updated signals (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` and `personalization_storage`) directly in the `<head>`.
+* **Hybrid cookie catalog (automatic WP-Cron scanner + manual editor):** Periodically scans your site's HTML and active cookies via WP-Cron (daily, weekly or monthly), and also lets you add, edit or delete cookies manually.
+* **GDPR audit log in the database:** Records each user consent in your own database with a unique UUID and an anonymized IP address, ready to export as CSV for any inspection or legal request.
+* **Optimized for performance and Core Web Vitals:** Clean, ultra-light code with no heavy external dependencies, so it does not slow down loading or cause layout shifts (CLS).
+* **Design, colors and texts 100% customizable:** Adjust button colors, backgrounds, borders, corner radius, typography (inheriting your theme's font or using Google Fonts), logo and every text in the banner and modal.
+* **Built-in shortcodes:** Use `[rgcookies_link]` to reopen the preferences modal from anywhere and `[rgcookies_declaration]` to display the categorized cookie declaration table on your Cookie Policy page.
 
-= Servicios externos =
+= External services =
 
-Este plugin no envía ningún dato a servidores externos por sí mismo. Sin embargo, permite al administrador del sitio configurar opcionalmente la carga condicional (estrictamente después del consentimiento del usuario) de los siguientes servicios de terceros:
+This plugin does not send any data to external servers by itself. However, it allows the site administrator to optionally configure the conditional loading (strictly after the user's consent) of the following third-party services:
 
-* **Google Fonts:** Si el administrador selecciona una fuente de Google (Inter, Poppins, Roboto, Montserrat) en lugar de heredar la fuente del tema, la hoja de estilos se carga desde `https://fonts.googleapis.com` ([Política de privacidad de Google](https://policies.google.com/privacy?hl=es)).
-* **Google Analytics 4 / Google Tag Manager / Google Ads:** Si el administrador configura sus ID de seguimiento en los ajustes del plugin, los scripts se conectan a `https://www.googletagmanager.com` únicamente después de que el visitante acepte la categoría correspondiente ([Política de privacidad de Google](https://policies.google.com/privacy?hl=es)).
-* **Meta Pixel (Facebook):** Si se configura un ID de píxel, se conecta a `https://connect.facebook.net` tras otorgarse el consentimiento de Marketing ([Política de privacidad de Meta](https://www.facebook.com/about/privacy/)).
-* **TikTok Pixel:** Si se configura un ID de píxel, se conecta a `https://analytics.tiktok.com` tras otorgarse el consentimiento de Marketing ([Política de privacidad de TikTok](https://www.tiktok.com/legal/page/eea/privacy-policy/es)).
-* **LinkedIn Insight Tag:** Si se configura un Partner ID, se conecta a `https://snap.licdn.com` tras otorgarse el consentimiento de Marketing ([Política de privacidad de LinkedIn](https://es.linkedin.com/legal/privacy-policy)).
-* **Microsoft Clarity:** Si se configura un ID de proyecto, se conecta a `https://www.clarity.ms` tras otorgarse el consentimiento de Analítica ([Declaración de privacidad de Microsoft](https://privacy.microsoft.com/es-es/privacystatement)).
-* **Hotjar:** Si se configura un ID de sitio, se conecta a `https://static.hotjar.com` tras otorgarse el consentimiento de Analítica ([Política de privacidad de Hotjar](https://www.hotjar.com/legal/policies/privacy/)).
+* **Google Fonts:** If the administrator selects a Google font (Inter, Poppins, Roboto, Montserrat) instead of inheriting the theme font, the stylesheet is loaded from `https://fonts.googleapis.com` ([Google Privacy Policy](https://policies.google.com/privacy)).
+* **Google Analytics 4 / Google Tag Manager / Google Ads:** If the administrator enters their tracking IDs in the plugin settings, the scripts connect to `https://www.googletagmanager.com` only after the visitor accepts the corresponding category ([Google Privacy Policy](https://policies.google.com/privacy)).
+* **Meta Pixel (Facebook):** If a pixel ID is configured, it connects to `https://connect.facebook.net` after Marketing consent is granted ([Meta Privacy Policy](https://www.facebook.com/about/privacy/)).
+* **TikTok Pixel:** If a pixel ID is configured, it connects to `https://analytics.tiktok.com` after Marketing consent is granted ([TikTok Privacy Policy](https://www.tiktok.com/legal/page/eea/privacy-policy/en)).
+* **LinkedIn Insight Tag:** If a Partner ID is configured, it connects to `https://snap.licdn.com` after Marketing consent is granted ([LinkedIn Privacy Policy](https://www.linkedin.com/legal/privacy-policy)).
+* **Microsoft Clarity:** If a project ID is configured, it connects to `https://www.clarity.ms` after Analytics consent is granted ([Microsoft Privacy Statement](https://privacy.microsoft.com/en-us/privacystatement)).
+* **Hotjar:** If a site ID is configured, it connects to `https://static.hotjar.com` after Analytics consent is granted ([Hotjar Privacy Policy](https://www.hotjar.com/legal/policies/privacy/)).
 
 == Installation ==
 
-1. Sube la carpeta `cookiemator` al directorio `/wp-content/plugins/` o instálalo directamente a través de la pantalla de plugins de WordPress.
-2. Activa el plugin desde el menú «Plugins» en WordPress.
-3. Ve al menú **Cookiemator** en tu panel de administración de WordPress para personalizar colores, logotipos, textos y ejecutar el escáner de cookies.
+1. Upload the `cookiemator` folder to the `/wp-content/plugins/` directory, or install it directly from the WordPress plugins screen.
+2. Activate the plugin from the "Plugins" menu in WordPress.
+3. Go to the **Cookiemator** menu in your WordPress admin panel to customize colors, logos and texts, and to run the cookie scanner.
 
 == Frequently Asked Questions ==
 
-= ¿Es realmente 100% gratuito o tiene funciones bloqueadas de pago? =
-Es completamente gratuito. No existe versión Pro, ni pagos ocultos, ni suscripciones mensuales, ni límites por volumen de visitas o páginas vistas. Todas las funcionalidades avanzadas (Google Consent Mode v2, bloqueo automático de scripts e iframes, escáner híbrido WP-Cron y registro de auditoría exportable a CSV) están incluidas y desbloqueadas para todos los usuarios.
+= Is it really 100% free, or are some features locked behind a paywall? =
+It is completely free. There is no Pro version, no hidden payments, no monthly subscriptions and no limits on traffic volume or pageviews. All advanced features (Google Consent Mode v2, automatic script and iframe blocking, the hybrid WP-Cron scanner and the audit log exportable to CSV) are included and unlocked for all users.
 
-= ¿Cumple con las directrices actuales de la AEPD y el RGPD europeo? =
-Sí. Cookiemator ha sido diseñado siguiendo los criterios técnicos de la Agencia Española de Protección de Datos (AEPD) y el RGPD: botones de «Aceptar todas» y «Rechazar todas» en la primera capa con idéntica prominencia visual, bloqueo preventivo real antes del consentimiento, selección granular por categorías y registro de pruebas de consentimiento.
+= Does it comply with the current AEPD guidelines and the European GDPR? =
+Yes. Cookiemator has been designed following the technical criteria of the Spanish Data Protection Agency (AEPD) and the GDPR: "Accept all" and "Reject all" buttons in the first layer with identical visual prominence, real preventive blocking before consent, granular selection by category and a record of consent evidence.
 
-= ¿Necesito crear una cuenta en algún servicio externo o pagar una cuota mensual? =
-No. El plugin es 100% autónomo (self-hosted). Todo el procesamiento, el catálogo de cookies y el registro de auditoría se guardan directamente en tu propia instalación de WordPress, sin depender de plataformas externas ni compartir datos de tus visitantes con terceros.
+= Do I need to create an account on an external service or pay a monthly fee? =
+No. The plugin is 100% self-hosted. All processing, the cookie catalog and the audit log are stored directly in your own WordPress installation, without relying on external platforms or sharing your visitors' data with third parties.
 
-= ¿Cómo funciona la integración con Google Consent Mode v2? =
-El plugin integra de forma nativa los parámetros oficiales de Google Consent Mode v2 (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` y `personalization_storage`). Envía el estado denegado por defecto antes de cargar las etiquetas y lo actualiza dinámicamente en cuanto el usuario acepta sus preferencias, sin necesidad de configuraciones complejas.
+= How does the Google Consent Mode v2 integration work? =
+The plugin natively integrates the official Google Consent Mode v2 parameters (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` and `personalization_storage`). It sends the denied state by default before loading the tags and updates it dynamically as soon as the user accepts their preferences, with no complex configuration needed.
 
-= ¿Ralentiza la velocidad de carga de la web (WPO)? =
-No. El código del frontend está optimizado para consumir el mínimo de recursos, evitando librerías pesadas. Además, puedes elegir heredar la tipografía de tu propio tema para no realizar peticiones externas adicionales.
+= Does it slow down my site (performance)? =
+No. The frontend code is optimized to use minimal resources and avoids heavy libraries. You can also choose to inherit your own theme's typography to avoid additional external requests.
 
-= ¿Cómo añado un enlace para reabrir el panel de configuración de cookies en el pie de página o en la página de Política de Cookies? =
-Puedes insertar el shortcode `[rgcookies_link text="Configurar cookies"]` o añadir un enlace personalizado en cualquier menú de WordPress apuntando a `#cambiar-cookies`.
+= How do I add a link to reopen the cookie settings panel in the footer or on the Cookie Policy page? =
+You can insert the shortcode `[rgcookies_link text="Cookie settings"]` or add a custom link in any WordPress menu pointing to `#cambiar-cookies`.
 
-= ¿Cómo muestro la tabla categorizada de declaración de cookies en mi página de Política de Cookies? =
-Inserta el shortcode `[rgcookies_declaration]` dentro del contenido de tu página de Política de Cookies. La tabla se actualizará automáticamente con las cookies activas de tu catálogo.
+= How do I display the categorized cookie declaration table on my Cookie Policy page? =
+Insert the shortcode `[rgcookies_declaration]` inside the content of your Cookie Policy page. The table is updated automatically with the active cookies in your catalog.
 
 == Screenshots ==
 
-1. Panel de ajustes de administración para la personalización de diseño, logotipo, colores, bordes y tipografía.
-2. Catálogo híbrido de cookies con escáner periódico automático, editor de tabla manual y vista previa agrupada.
-3. Registro de auditoría de consentimiento RGPD en base de datos con exportación directa a CSV.
-4. Modal de preferencias de cookies multipestaña con selección granular por categorías y botones simétricos.
+1. Admin settings panel for customizing design, logo, colors, borders and typography.
+2. Hybrid cookie catalog with automatic periodic scanner, manual table editor and grouped preview.
+3. GDPR consent audit log in the database with direct CSV export.
+4. Multi-tab cookie preferences modal with granular selection by category and symmetrical buttons.
 
 == Changelog ==
 
+= 1.1.1 =
+* Rewrote the readme.txt in English (short description, description, installation, FAQ, screenshots and changelog) to comply with the WordPress.org plugin directory requirements.
+* Tested up to WordPress 7.2.
+* Updated the plugin version and asset version strings.
+
 = 1.1.0 =
-* Mejora de accesibilidad (WCAG) y SEO para Google PageSpeed Insights: reemplazadas las etiquetas `<h4>` del título del banner y del modal por contenedores semánticos neutros `<div>` para evitar saltos en la jerarquía de encabezados de la página.
-* Ajustado el estilo del enlace directo «Ajustes» en el listado de plugins de WordPress.
+* Accessibility (WCAG) and SEO improvements for Google PageSpeed Insights: replaced the `<h4>` tags of the banner and modal titles with neutral semantic `<div>` containers to avoid skipped levels in the page heading hierarchy.
+* Adjusted the style of the direct "Settings" link in the WordPress plugins list.
 
 = 1.0.9 =
-* Añadido acceso directo «Ajustes» en el listado de plugins de WordPress con el estilo nativo del escritorio.
+* Added a "Settings" shortcut in the WordPress plugins list with the native admin style.
 
 = 1.0.8 =
-* Nuevos iconos vectoriales integrados en el panel de administración (menú lateral y cabecera), capturas de pantalla oficiales y documentación completa en español.
+* New built-in vector icons in the admin panel (side menu and header), official screenshots and full documentation.
 
 = 1.0.7 =
-* Ajustes de interfaz y recursos gráficos.
+* Interface adjustments and graphic assets.
 
 = 1.0.6 =
-* Mejoras de estabilidad y optimización general del escáner y del registro de auditoría.
+* Stability improvements and general optimization of the scanner and the audit log.
 
 = 1.0.2 =
-* Actualizado el nombre y el slug del plugin para su envío a WordPress.org.
-* Encolado de estilos y scripts y mejora en la gestión de peticiones y scripts personalizados.
-* Corregida la etiqueta del menú de administración y la navegación por pestañas.
+* Updated the plugin name and slug for submission to WordPress.org.
+* Enqueued styles and scripts, and improved handling of requests and custom scripts.
+* Fixed the admin menu label and tab navigation.
 
 = 1.0.0 =
-* Lanzamiento inicial.
+* Initial release.
