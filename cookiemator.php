@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cookiemator
  * Description: Gestión avanzada de cookies RGPD/AEPD en 2 capas con bloqueo preventivo, Consent Mode v2, escáner híbrido (automático/manual), tareas programadas WP-Cron y auditoría de consentimientos.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: RaMGoN
@@ -96,8 +96,8 @@ class RGCOOKIES_Consent_Manager {
 		if ( function_exists( 'wp_enqueue_media' ) ) {
 			wp_enqueue_media();
 		}
-		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.1.1' );
-		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.1.1', true );
+		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.1.2' );
+		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.1.2', true );
 		wp_localize_script( 'rgcookies-admin', 'RAMGONCookieConsentAdmin', [
 			'optionName' => $this->option_name,
 			'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
@@ -113,7 +113,7 @@ class RGCOOKIES_Consent_Manager {
 			$font_url = add_query_arg( [ 'family' => $font_slug, 'display' => 'swap' ], 'https://fonts.googleapis.com/css2' );
 			wp_enqueue_style( 'rgcookies-google-font', esc_url_raw( $font_url ), [], '1.0.2' );
 		}
-		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.1.1' );
+		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.1.2' );
 		$font = in_array( $settings['font_family'], $custom_fonts, true ) ? $settings['font_family'] . ', system-ui, -apple-system, sans-serif' : 'inherit';
 		$modal_width = 'compact' === $settings['banner_size'] ? '560px' : ( 'wide' === $settings['banner_size'] ? '900px' : '740px' );
 		$logo_height = min( 100, max( 20, absint( $settings['logo_height'] ) ) );
@@ -130,8 +130,8 @@ class RGCOOKIES_Consent_Manager {
 		}
 		$css_vars .= '}';
 		wp_add_inline_style( 'rgcookies-frontend', $css_vars );
-		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.1.1', false );
-		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.1.1', true );
+		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.1.2', false );
+		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.1.2', true );
 		wp_localize_script( 'rgcookies-consent-mode', 'RAMGonConsentMode', [
 			'enabled' => ! empty( $settings['enable_gcm_v2'] ) && '1' === $settings['enable_gcm_v2'],
 			'urlPassthrough' => ! empty( $settings['gcm_url_passthrough'] ) && '1' === $settings['gcm_url_passthrough'],
@@ -308,9 +308,17 @@ class RGCOOKIES_Consent_Manager {
 			'woocommerce_cart_hash',
 			'woocommerce_items_in_cart',
 			'wp_woocommerce_session_',
+			'woocommerce_recently_viewed',
+			'store_notice',
 			'PHPSESSID',
 			'pll_language',
-			'wp-wpml_current_language'
+			'wp-wpml_current_language',
+			'__cf_bm',
+			'__cflb',
+			'cf_clearance',
+			'wfwaf-authcookie-',
+			'wf_loginalerted_',
+			'wpcf7_'
 		];
 
 		$analytics_prefixes = [ '_ga', '_gid', '_gat', '_hj', '_clck', '_clsk', '_pk_id', '_pk_ses' ];
@@ -1102,7 +1110,7 @@ class RGCOOKIES_Consent_Manager {
 					<path d="M 151 154 A 27 27 0 0 1 199 154 A 28 26 0 0 0 151 154 Z" fill="#34d399" opacity="0.35"/>
 					<path d="M 161.5 168.5 L 171 178 L 189.5 159.5" fill="none" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
 				</svg>
-				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.1.1 por <strong>RaMGoN</strong></small></span>
+				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.1.2 por <strong>RaMGoN</strong></small></span>
 			</h1>
 			<p style="margin-top:0;color:#475569;">Gestión avanzada de privacidad en 2 capas (<strong>Guía AEPD / RGPD</strong>) con <strong>Escáner Automático Periódico</strong> y bloqueo preventivo.</p>
 
@@ -1827,9 +1835,9 @@ class RGCOOKIES_Consent_Manager {
 			$urls_to_scan = $this->get_all_scannable_urls( 25 );
 		}
 
-		$combined_html    = implode( "
-", $client_html_sigs );
+		$combined_html    = implode( "\n", $client_html_sigs );
 		$response_cookies = [];
+		$has_cloudflare   = ! empty( $_SERVER['HTTP_CF_RAY'] ) || ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] );
 
 		foreach ( $urls_to_scan as $scan_url ) {
 			$fetch_url = add_query_arg( 'rgcookies_scan', '1', $scan_url );
@@ -1839,15 +1847,21 @@ class RGCOOKIES_Consent_Manager {
 				'limit_response_size' => 1048576,
 				'sslverify'           => false,
 				'headers'             => [
-					'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Cookiemator-Scanner/1.1.1',
+					'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Cookiemator-Scanner/1.1.2',
 					'Accept'        => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
 					'Cache-Control' => 'no-cache',
 				],
 			] );
 
 			if ( ! is_wp_error( $res ) && 200 <= (int) wp_remote_retrieve_response_code( $res ) && 400 > (int) wp_remote_retrieve_response_code( $res ) ) {
-				$combined_html .= "
-" . wp_remote_retrieve_body( $res );
+				$combined_html .= "\n" . wp_remote_retrieve_body( $res );
+
+				$server_header = (string) wp_remote_retrieve_header( $res, 'server' );
+				$cf_ray_header = (string) wp_remote_retrieve_header( $res, 'cf-ray' );
+				if ( false !== stripos( $server_header, 'cloudflare' ) || '' !== $cf_ray_header ) {
+					$has_cloudflare = true;
+				}
+
 				$cookies_header = wp_remote_retrieve_cookies( $res );
 				if ( is_array( $cookies_header ) ) {
 					foreach ( $cookies_header as $rc ) {
@@ -1861,13 +1875,11 @@ class RGCOOKIES_Consent_Manager {
 				if ( $post_id > 0 ) {
 					$post_obj = get_post( $post_id );
 					if ( $post_obj ) {
-						$combined_html .= "
-" . $post_obj->post_content;
+						$combined_html .= "\n" . $post_obj->post_content;
 					}
 					$elementor_data = get_post_meta( $post_id, '_elementor_data', true );
 					if ( is_string( $elementor_data ) && '' !== $elementor_data ) {
-						$combined_html .= "
-" . $elementor_data;
+						$combined_html .= "\n" . $elementor_data;
 					}
 				}
 			}
@@ -1877,21 +1889,64 @@ class RGCOOKIES_Consent_Manager {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$db_contents = $wpdb->get_col( "SELECT post_content FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page', 'post', 'product', 'elementor_library') LIMIT 80" );
 		if ( is_array( $db_contents ) ) {
-			$combined_html .= "
-" . implode( "
-", $db_contents );
+			$combined_html .= "\n" . implode( "\n", $db_contents );
 		}
 
-		$combined_html .= "
-" . $settings['preferences_scripts'] . "
-" . $settings['analytics_scripts'] . "
-" . $settings['marketing_scripts'];
+		$combined_html .= "\n" . $settings['preferences_scripts'] . "\n" . $settings['analytics_scripts'] . "\n" . $settings['marketing_scripts'];
 
+		// --- DETECCIÓN POR PLUGINS ACTIVOS Y SERVICIOS EN EL HTML ---
+
+		// WooCommerce (Carrito, sesión, historial de productos y avisos)
 		if ( class_exists( 'WooCommerce' ) ) {
-			$detected['woocommerce_items_in_cart'] = [ 'name' => 'woocommerce_items_in_cart', 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Ayuda a WooCommerce a determinar cuándo cambia el contenido del carrito.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
-			$detected['woocommerce_cart_hash']     = [ 'name' => 'woocommerce_cart_hash', 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Ayuda a WooCommerce a detectar cambios en los datos del carrito.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
-			$detected['wp_woocommerce_session_*']  = [ 'name' => 'wp_woocommerce_session_*', 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Contiene un código único para cada cliente para vincular su carrito en la base de datos.', 'duration' => '2 días', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			$detected['woocommerce_items_in_cart']   = [ 'name' => 'woocommerce_items_in_cart', 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Ayuda a WooCommerce a determinar cuándo cambia el contenido del carrito.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			$detected['woocommerce_cart_hash']       = [ 'name' => 'woocommerce_cart_hash', 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Ayuda a WooCommerce a detectar cambios en los datos del carrito.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			$detected['wp_woocommerce_session_*']    = [ 'name' => 'wp_woocommerce_session_*', 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Contiene un código único para cada cliente para vincular su carrito en la base de datos.', 'duration' => '2 días', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			$detected['woocommerce_recently_viewed'] = [ 'name' => 'woocommerce_recently_viewed', 'category' => 'preferences', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Registra los productos vistos recientemente para mostrarlos en los widgets de la tienda.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			$detected['store_notice*']               = [ 'name' => 'store_notice*', 'category' => 'preferences', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Permite recordar si el usuario ha cerrado el aviso informativo superior de la tienda.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 		}
+
+		// Cloudflare (CDN, Firewall y gestión de bots)
+		if ( $has_cloudflare || false !== stripos( $combined_html, 'challenges.cloudflare.com' ) || false !== stripos( $combined_html, 'cdn-cgi/' ) ) {
+			if ( ! isset( $detected['__cf_bm'] ) ) {
+				$detected['__cf_bm'] = [ 'name' => '__cf_bm', 'category' => 'necessary', 'provider' => 'Cloudflare', 'desc' => 'Cookie de seguridad utilizada para distinguir entre tráfico humano y bots automatizados.', 'duration' => '30 minutos', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			}
+			if ( false !== stripos( $combined_html, 'challenges.cloudflare.com' ) && ! isset( $detected['cf_clearance'] ) ) {
+				$detected['cf_clearance'] = [ 'name' => 'cf_clearance', 'category' => 'necessary', 'provider' => 'Cloudflare Turnstile', 'desc' => 'Almacena la prueba de superación del desafío de seguridad anti-bots de Cloudflare.', 'duration' => '1 año', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			}
+		}
+
+		// Wordfence Security
+		if ( defined( 'WORDFENCE_VERSION' ) || class_exists( 'wordfence' ) ) {
+			if ( ! isset( $detected['wfwaf-authcookie-*'] ) ) {
+				$detected['wfwaf-authcookie-*'] = [ 'name' => 'wfwaf-authcookie-*', 'category' => 'necessary', 'provider' => $host . ' (Wordfence)', 'desc' => 'Cookie de seguridad utilizada por el firewall de Wordfence para verificar los permisos del usuario antes de cargar WordPress.', 'duration' => '1 día', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			}
+		}
+
+		// Contact Form 7
+		if ( defined( 'WPCF7_VERSION' ) || class_exists( 'WPCF7' ) || false !== stripos( $combined_html, 'wpcf7-form' ) ) {
+			if ( ! isset( $detected['wpcf7_*'] ) ) {
+				$detected['wpcf7_*'] = [ 'name' => 'wpcf7_*', 'category' => 'necessary', 'provider' => $host . ' (Contact Form 7)', 'desc' => 'Cookie técnica empleada para el envío seguro, validación y protección antispam en los formularios de contacto.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			}
+		}
+
+		// MailerLite (Plugin oficial o formularios/scripts embebidos)
+		if ( defined( 'MAILERLITE_VERSION' ) || class_exists( 'MailerLite_Forms' ) || false !== stripos( $combined_html, 'mailerlite.com' ) || false !== stripos( $combined_html, 'ml_account' ) || false !== stripos( $combined_html, 'ml-form-embedContainer' ) ) {
+			if ( ! isset( $detected['mailerlite:webform:shown:*'] ) ) {
+				$detected['mailerlite:webform:shown:*'] = [ 'name' => 'mailerlite:webform:shown:*', 'category' => 'preferences', 'provider' => 'MailerLite', 'desc' => 'Controla la frecuencia con la que se muestran los formularios emergentes de suscripción para no repetirlos al usuario.', 'duration' => 'Persistente', 'type' => 'Local Storage', 'origin' => 'auto' ];
+			}
+			if ( ! isset( $detected['ml_guid'] ) ) {
+				$detected['ml_guid'] = [ 'name' => 'ml_guid', 'category' => 'marketing', 'provider' => 'MailerLite', 'desc' => 'Identificador único utilizado por MailerLite para medir conversiones y suscripciones en formularios y boletines.', 'duration' => '1 año', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			}
+		}
+
+		// Elementor / Elementor Pro (Almacenamiento local de sesiones, popups y estado de widgets)
+		if ( defined( 'ELEMENTOR_VERSION' ) || false !== stripos( $combined_html, 'elementor-element' ) ) {
+			if ( ! isset( $detected['elementor'] ) ) {
+				$detected['elementor'] = [ 'name' => 'elementor', 'category' => 'necessary', 'provider' => $host . ' (Elementor)', 'desc' => 'Almacena el estado de visualización de ventanas emergentes (popups) y sesiones de interacción en el diseño de la página.', 'duration' => 'Persistente', 'type' => 'Local Storage', 'origin' => 'auto' ];
+			}
+		}
+
+		// Multi-idioma y Caché
 		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
 			$detected['wp-wpml_current_language'] = [ 'name' => 'wp-wpml_current_language', 'category' => 'preferences', 'provider' => $host . ' (WPML)', 'desc' => 'Almacena el idioma actual seleccionado por el visitante.', 'duration' => '1 día', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 		}
@@ -1902,6 +1957,7 @@ class RGCOOKIES_Consent_Manager {
 			$detected['_lscache_vary'] = [ 'name' => '_lscache_vary', 'category' => 'necessary', 'provider' => $host . ' (LiteSpeed Cache)', 'desc' => 'Cookie técnica para servir la versión en caché correcta de la página.', 'duration' => '2 días', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 		}
 
+		// Analítica y Marketing externos
 		if ( ! empty( $settings['ga4_id'] ) || ! empty( $settings['gtm_id'] ) || false !== stripos( $combined_html, 'googletagmanager.com' ) || false !== stripos( $combined_html, 'google-analytics.com' ) || false !== stripos( $combined_html, 'gtag(' ) ) {
 			if ( ! isset( $detected['_ga'] ) ) {
 				$detected['_ga'] = [ 'name' => '_ga', 'category' => 'analytics', 'provider' => 'Google Analytics', 'desc' => 'Registra una identificación única para generar datos estadísticos sobre el uso del sitio web.', 'duration' => '2 años', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
@@ -1968,7 +2024,7 @@ class RGCOOKIES_Consent_Manager {
 			}
 		}
 
-		if ( false !== stripos( $combined_html, 'google' . '.com/' . 'recaptcha' ) || false !== stripos( $combined_html, 'gstatic' . '.com/' . 'recaptcha' ) ) {
+		if ( false !== stripos( $combined_html, 'google.com/recaptcha' ) || false !== stripos( $combined_html, 'gstatic.com/recaptcha' ) ) {
 			if ( ! isset( $detected['_GRECAPTCHA'] ) ) {
 				$detected['_GRECAPTCHA'] = [ 'name' => '_GRECAPTCHA', 'category' => 'necessary', 'provider' => 'Google reCAPTCHA', 'desc' => 'Protege los formularios contra el spam y bots automatizados.', 'duration' => '6 meses', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 			}
@@ -1980,6 +2036,7 @@ class RGCOOKIES_Consent_Manager {
 			}
 		}
 
+		// --- INSPECCIÓN DE COOKIES EN VIVO (NAVEGADOR + CABECERAS HTTP + $_COOKIE) ---
 		$all_live_cookies = array_unique( array_merge( array_keys( $browser_cookies ), array_keys( $_COOKIE ), $response_cookies ) );
 
 		foreach ( $all_live_cookies as $c_name ) {
@@ -1988,6 +2045,11 @@ class RGCOOKIES_Consent_Manager {
 				continue;
 			}
 
+			// WordPress Core
+			if ( 'wordpress_test_cookie' === $c_name ) {
+				$detected[ $c_name ] = [ 'name' => 'wordpress_test_cookie', 'category' => 'necessary', 'provider' => $host, 'desc' => 'Cookie técnica utilizada por WordPress para comprobar si el navegador tiene las cookies activadas.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				continue;
+			}
 			if ( 0 === strpos( $c_name, 'wordpress_logged_in_' ) ) {
 				$key = 'wordpress_logged_in_*';
 				if ( ! isset( $detected[ $key ] ) ) {
@@ -2009,13 +2071,72 @@ class RGCOOKIES_Consent_Manager {
 				}
 				continue;
 			}
+
+			// WooCommerce dinámicas
 			if ( 0 === strpos( $c_name, 'wp_woocommerce_session_' ) ) {
 				$key = 'wp_woocommerce_session_*';
 				if ( ! isset( $detected[ $key ] ) ) {
-					$detected[ $key ] = [ 'name' => $key, 'category' => 'necessary', 'provider' => $host, 'desc' => 'Gestiona los datos del carrito de compra en WooCommerce.', 'duration' => '2 días', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+					$detected[ $key ] = [ 'name' => $key, 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Gestiona los datos del carrito de compra en WooCommerce.', 'duration' => '2 días', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 				}
 				continue;
 			}
+			if ( 0 === strpos( $c_name, 'store_notice' ) ) {
+				$key = 'store_notice*';
+				if ( ! isset( $detected[ $key ] ) ) {
+					$detected[ $key ] = [ 'name' => $key, 'category' => 'preferences', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Recuerda si el usuario ha cerrado el aviso informativo superior de la tienda.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				}
+				continue;
+			}
+			if ( 'woocommerce_recently_viewed' === $c_name ) {
+				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'preferences', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Registra los productos vistos recientemente por el visitante.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				continue;
+			}
+			if ( 0 === strpos( $c_name, 'woocommerce_' ) || 0 === strpos( $c_name, 'wc_' ) ) {
+				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'necessary', 'provider' => $host . ' (WooCommerce)', 'desc' => 'Ayuda a WooCommerce a gestionar el carrito y las preferencias de compra.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				continue;
+			}
+
+			// Cloudflare dinámicas
+			if ( '__cf_bm' === $c_name || '__cflb' === $c_name || 'cf_clearance' === $c_name || 0 === strpos( $c_name, '__cf' ) ) {
+				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'necessary', 'provider' => 'Cloudflare', 'desc' => 'Cookie técnica de seguridad y equilibrio de carga utilizada para proteger el sitio frente a bots maliciosos.', 'duration' => '30 minutos / 1 año', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				continue;
+			}
+
+			// Wordfence dinámicas
+			if ( 0 === strpos( $c_name, 'wfwaf-authcookie-' ) ) {
+				$key = 'wfwaf-authcookie-*';
+				if ( ! isset( $detected[ $key ] ) ) {
+					$detected[ $key ] = [ 'name' => $key, 'category' => 'necessary', 'provider' => $host . ' (Wordfence)', 'desc' => 'Cookie de seguridad utilizada por el firewall de Wordfence para validar la autenticación.', 'duration' => '1 día', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				}
+				continue;
+			}
+			if ( 0 === strpos( $c_name, 'wf_loginalerted_' ) || 0 === strpos( $c_name, 'wfCBLBypass' ) ) {
+				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'necessary', 'provider' => $host . ' (Wordfence)', 'desc' => 'Cookie de seguridad de Wordfence para alertas de inicio de sesión y control de acceso.', 'duration' => '1 año', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				continue;
+			}
+
+			// Contact Form 7 dinámicas
+			if ( 0 === strpos( $c_name, 'wpcf7_' ) ) {
+				$key = 'wpcf7_*';
+				if ( ! isset( $detected[ $key ] ) ) {
+					$detected[ $key ] = [ 'name' => $key, 'category' => 'necessary', 'provider' => $host . ' (Contact Form 7)', 'desc' => 'Cookie técnica utilizada para el envío y validación de formularios de contacto.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				}
+				continue;
+			}
+
+			// MailerLite dinámicas
+			if ( 0 === strpos( $c_name, 'ml_' ) || 0 === strpos( $c_name, 'mailerlite' ) ) {
+				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'marketing', 'provider' => 'MailerLite', 'desc' => 'Cookie utilizada por MailerLite para gestionar suscripciones, formularios y seguimiento de conversiones.', 'duration' => '1 año', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				continue;
+			}
+
+			// Elementor dinámicas
+			if ( 'elementor' === $c_name || 0 === strpos( $c_name, 'elementor_' ) ) {
+				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'necessary', 'provider' => $host . ' (Elementor)', 'desc' => 'Almacena el estado de interacción de ventanas emergentes y elementos visuales del sitio.', 'duration' => 'Sesión / Persistente', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+				continue;
+			}
+
+			// GA4 dinámicas
 			if ( 0 === strpos( $c_name, '_ga_' ) ) {
 				$key = '_ga_*';
 				if ( ! isset( $detected[ $key ] ) ) {
@@ -2024,14 +2145,15 @@ class RGCOOKIES_Consent_Manager {
 				continue;
 			}
 
-			if ( 0 === strpos( $c_name, 'woocommerce_' ) || 0 === strpos( $c_name, 'wc_' ) ) {
-				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'necessary', 'provider' => $host, 'desc' => 'Ayuda a WooCommerce a gestionar el carrito de compra.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
-			} elseif ( 0 === strpos( $c_name, 'pll_' ) || 0 === strpos( $c_name, 'wp-wpml_' ) || 0 === strpos( $c_name, 'icl_' ) ) {
+			// Resto de prefijos conocidos
+			if ( 0 === strpos( $c_name, 'pll_' ) || 0 === strpos( $c_name, 'wp-wpml_' ) || 0 === strpos( $c_name, 'icl_' ) ) {
 				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'preferences', 'provider' => $host, 'desc' => 'Almacena la preferencia de idioma seleccionada.', 'duration' => '1 año', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 			} elseif ( 0 === strpos( $c_name, '_lscache_' ) || 0 === strpos( $c_name, 'litespeed_' ) ) {
 				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'necessary', 'provider' => $host . ' (LiteSpeed Cache)', 'desc' => 'Cookie técnica utilizada por el servidor de caché para optimizar la entrega de la web.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 			} elseif ( 0 === strpos( $c_name, 'joinchat_' ) || 0 === strpos( $c_name, 'qlwapp' ) ) {
 				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'preferences', 'provider' => $host . ' (Widget WhatsApp)', 'desc' => 'Recuerda las interacciones con el botón de WhatsApp.', 'duration' => '1 día', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
+			} elseif ( 0 === strpos( $c_name, 'wssplashchk' ) ) {
+				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'preferences', 'provider' => $host, 'desc' => 'Controla la visualización de pantallas de bienvenida o avisos iniciales en el sitio web.', 'duration' => 'Sesión', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 			} elseif ( 0 === strpos( $c_name, '_ga' ) || 0 === strpos( $c_name, '_gid' ) || 0 === strpos( $c_name, '_gat' ) || 0 === strpos( $c_name, '_hj' ) || 0 === strpos( $c_name, '_cl' ) || 0 === strpos( $c_name, '_pk_' ) ) {
 				$detected[ $c_name ] = [ 'name' => $c_name, 'category' => 'analytics', 'provider' => 'Servicio de Analítica Web', 'desc' => 'Cookie estadística detectada automáticamente.', 'duration' => '1 año', 'type' => 'HTTP Cookie', 'origin' => 'auto' ];
 			} elseif ( 0 === strpos( $c_name, '_fb' ) || 0 === strpos( $c_name, '_gcl' ) || 0 === strpos( $c_name, '_tt' ) || false !== strpos( $c_name, 'ads' ) ) {

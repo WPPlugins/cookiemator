@@ -4,7 +4,7 @@ Tags: cookies, gdpr, rgpd, consent, privacy
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,11 @@ Insert the shortcode `[rgcookies_declaration]` inside the content of your Cookie
 4. Multi-tab cookie preferences modal with granular selection by category and symmetrical buttons.
 
 == Changelog ==
+
+= 1.1.2 =
+* Expanded the deep cookie scanner signatures to automatically detect and classify common WordPress and WooCommerce ecosystem cookies and storage entries: Cloudflare (`__cf_bm`, `cf_clearance`), Wordfence (`wfwaf-authcookie-*`, `wf_loginalerted_*`), Contact Form 7 (`wpcf7_*`), MailerLite (`mailerlite:webform:shown:*`, `ml_guid`), Elementor (`elementor`), and WooCommerce (`woocommerce_recently_viewed`, `store_notice*`).
+* Automatically classified `wordpress_test_cookie` under Necessary cookies and `wssplashchk` under Preferences with accurate descriptions.
+* Protected technical security and form cookies (Cloudflare, Wordfence, Contact Form 7, WooCommerce preferences) in the server-side cookie guard so they are not purged before user consent.
 
 = 1.1.1 =
 * Rewrote the readme.txt in English (short description, description, installation, FAQ, screenshots and changelog) to comply with the WordPress.org plugin directory requirements.
