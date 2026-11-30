@@ -1,0 +1,77 @@
+.rgcookies-admin-wrap {
+				width: calc(100% - 20px);
+				max-width: 100%;
+				margin: 20px 20px 20px 0;
+				box-sizing: border-box;
+			}
+			.rgcookies-admin-wrap * {
+				box-sizing: border-box;
+			}
+			.rgcookies-tab-content {
+				background: #ffffff;
+				padding: 28px;
+				border: 1px solid #ccd0d4;
+				border-top: none;
+				width: 100%;
+				border-radius: 0 0 8px 8px;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+			}
+			.rgcookies-admin-table-wrap {
+				width: 100%;
+				overflow-x: auto;
+				margin-top: 14px;
+				border: 1px solid #e2e8f0;
+				border-radius: 6px;
+			}
+			.rgcookies-admin-table-wrap table.widefat {
+				border: none;
+				width: 100%;
+				table-layout: auto;
+			}
+			.rgcookies-admin-table-wrap td code {
+				display: inline-block;
+				word-break: break-all;
+				white-space: pre-wrap;
+				line-height: 1.4;
+			}
+			.rgcookies-color-grid {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 18px;
+				align-items: center;
+			}
+			.rgcookies-color-item {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				background: #f8fafc;
+				padding: 6px 12px;
+				border: 1px solid #e2e8f0;
+				border-radius: 6px;
+				font-size: 13px;
+				font-weight: 500;
+			}
+			.rgcookies-color-item input[type="color"] {
+				width: 34px;
+				height: 28px;
+				padding: 0;
+				border: 1px solid #cbd5e1;
+				border-radius: 4px;
+				cursor: pointer;
+				background: transparent;
+			}
+			.rgcookies-cookies-editor-table th {
+				font-weight: 600;
+				background: #f8fafc;
+				padding: 10px !important;
+			}
+			.rgcookies-cookies-editor-table td {
+				vertical-align: middle !important;
+				padding: 8px 10px !important;
+			}
+			.rgcookies-cookies-editor-table input[type="text"],
+			.rgcookies-cookies-editor-table select {
+				width: 100%;
+				max-width: 100%;
+			}
+.rgcookies-code-textarea{font-family:monospace;}

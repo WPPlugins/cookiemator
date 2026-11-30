@@ -1,11 +1,12 @@
 (function() {
 	function initCookiematorFrontend() {
 		const CFG = window.RAMGONCookieConsent || window.RAMGonCookieConsent || {};
-		const COOKIE_NAME   = CFG.cookieName || 'rgcookies_consent';
-		const AJAX_URL      = CFG.ajaxUrl || '/wp-admin/admin-ajax.php';
-		const NONCE         = CFG.nonce || '';
-		const BANNER_LAYOUT = CFG.bannerLayout || 'bottom_bar';
-		const TRACKING_CFG  = CFG.tracking || {};
+		const COOKIE_NAME     = CFG.cookieName || 'rgcookies_consent';
+		const AJAX_URL        = CFG.ajaxUrl || '/wp-admin/admin-ajax.php';
+		const NONCE           = CFG.nonce || '';
+		const BANNER_LAYOUT   = CFG.bannerLayout || 'bottom_bar';
+		const TRACKING_CFG    = CFG.tracking || {};
+		const DYNAMIC_RULES   = CFG.blockerRules || { preferences: [], analytics: [], marketing: [] };
 
 		const initialBanner  = document.getElementById('rgcookies-initial-banner');
 		const backdrop       = document.getElementById('rgcookies-backdrop');
@@ -20,11 +21,70 @@
 		const ESSENTIAL_PREFIXES = [
 			'rgcookies_consent', 'wpgdpr_consent', 'wordpress_logged_in_', 'wordpress_sec_',
 			'wordpress_test_cookie', 'wp-postpass_', 'woocommerce_cart_hash', 'woocommerce_items_in_cart',
-			'wp_woocommerce_session_', 'PHPSESSID', 'pll_language', 'wp-wpml_current_language'
+			'wp_woocommerce_session_', 'woocommerce_recently_viewed', 'store_notice',
+			'PHPSESSID', 'pll_language', 'wp-wpml_current_language',
+			'__cf_bm', '__cflb', 'cf_clearance', 'wfwaf-authcookie-', 'wf_loginalerted_', 'wpcf7_'
 		];
 		const ANALYTICS_PREFIXES = ['_ga', '_gid', '_gat', '_hj', '_clck', '_clsk', '_pk_id', '_pk_ses'];
-		const MARKETING_PREFIXES = ['_gcl_', '_fbp', '_fbc', '_ttp', 'ttcsid', 'bcookie', 'li_gc', 'lidc', 'IDE'];
-		const PREFS_PREFIXES     = ['wp-settings-'];
+		const MARKETING_PREFIXES = ['_gcl_', '_fbp', '_fbc', '_ttp', 'ttcsid', 'bcookie', 'li_gc', 'lidc', 'IDE', '__hstc', 'hubspotutk', 'ml_guid'];
+		const PREFS_PREFIXES     = ['wp-settings-', 'wssplashchk'];
+
+		function getConsent() {
+			const match = document.cookie.match(new RegExp('(^| )' + COOKIE_NAME + '=([^;]+)'));
+			if (match) {
+				try { return JSON.parse(decodeURIComponent(match[2])); } catch(e) { return null; }
+			}
+			return null;
+		}
+
+		function matchCategoryByUrl(url) {
+			if (!url) return null;
+			const lower = String(url).toLowerCase();
+			for (const cat of ['marketing', 'analytics', 'preferences']) {
+				const patterns = DYNAMIC_RULES[cat] || [];
+				for (let i = 0; i < patterns.length; i++) {
+					if (patterns[i] && lower.indexOf(String(patterns[i]).toLowerCase()) !== -1) {
+						return cat;
+					}
+				}
+			}
+			return null;
+		}
+
+		// Observador DOM en tiempo real para bloquear scripts/iframes inyectados dinámicamente sin consentimiento
+		const domObserver = new MutationObserver(function(mutations) {
+			const current = getConsent();
+			mutations.forEach(function(mutation) {
+				mutation.addedNodes.forEach(function(node) {
+					if (!node || node.nodeType !== 1) return;
+
+					if (node.tagName === 'SCRIPT') {
+						if (node.hasAttribute('data-rgcookies-category') || node.type === 'text/plain') return;
+						const src = node.getAttribute('src') || '';
+						const inlineCode = node.textContent || '';
+						const matchedCat = matchCategoryByUrl(src) || matchCategoryByUrl(inlineCode);
+						if (matchedCat && (!current || !current[matchedCat])) {
+							node.type = 'text/plain';
+							node.setAttribute('data-rgcookies-category', matchedCat);
+						}
+					} else if (node.tagName === 'IFRAME') {
+						if (node.hasAttribute('data-rgcookies-src')) return;
+						const iframeSrc = node.getAttribute('src') || '';
+						if (!iframeSrc || iframeSrc === 'about:blank') return;
+						const matchedCat = matchCategoryByUrl(iframeSrc) || 'marketing';
+						if (!current || !current[matchedCat]) {
+							node.setAttribute('data-rgcookies-src', iframeSrc);
+							node.setAttribute('data-rgcookies-category', matchedCat);
+							node.setAttribute('src', 'about:blank');
+						}
+					}
+				});
+			});
+		});
+
+		if (document.documentElement) {
+			domObserver.observe(document.documentElement, { childList: true, subtree: true });
+		}
 
 		function mountVendorTag(hostParts, pathParts, queryStr) {
 			const s = document.createElement('script');
@@ -219,14 +279,6 @@
 			});
 		}
 
-		function getConsent() {
-			const match = document.cookie.match(new RegExp('(^| )' + COOKIE_NAME + '=([^;]+)'));
-			if (match) {
-				try { return JSON.parse(decodeURIComponent(match[2])); } catch(e) { return null; }
-			}
-			return null;
-		}
-
 		function updateConsentModeSignals(consentObj) {
 			window.dataLayer = window.dataLayer || [];
 			function gtag(){window.dataLayer.push(arguments);}
@@ -277,18 +329,28 @@
 			});
 		}
 
-		function unlockIframes() {
+		function unlockIframesByCategory(category) {
 			document.querySelectorAll('.rgcookies-iframe-wrapper').forEach(wrapper => {
+				const iframe = wrapper.querySelector('iframe[data-rgcookies-src]');
+				if (!iframe) return;
+				const iframeCat = iframe.getAttribute('data-rgcookies-category') || 'marketing';
+				if (iframeCat !== category) return;
+
 				const overlay = wrapper.querySelector('.rgcookies-iframe-Overlay');
 				const target = wrapper.querySelector('.rgcookies-iframe-target');
-				const iframe = wrapper.querySelector('iframe[data-rgcookies-src]');
-				if (iframe && iframe.getAttribute('src') === 'about:blank') {
+				if (iframe.getAttribute('src') === 'about:blank') {
 					iframe.setAttribute('src', iframe.getAttribute('data-rgcookies-src'));
 				}
 				if (overlay) overlay.style.display = 'none';
 				if (target) target.style.display = 'block';
 				wrapper.style.background = 'transparent';
 				wrapper.style.minHeight = 'auto';
+			});
+
+			document.querySelectorAll('iframe[data-rgcookies-src][data-rgcookies-category="' + category + '"]').forEach(iframe => {
+				if (iframe.getAttribute('src') === 'about:blank') {
+					iframe.setAttribute('src', iframe.getAttribute('data-rgcookies-src'));
+				}
 			});
 		}
 
@@ -303,16 +365,22 @@
 				uuidText.textContent = consent.consent_id;
 			}
 
-			if (consent.preferences && !scriptsLoaded.preferences) {
-				injectTemplateScripts('rgcookies-tpl-preferences');
-				unlockInterceptedScripts('preferences');
-				scriptsLoaded.preferences = true;
+			if (consent.preferences) {
+				if (!scriptsLoaded.preferences) {
+					injectTemplateScripts('rgcookies-tpl-preferences');
+					unlockInterceptedScripts('preferences');
+					scriptsLoaded.preferences = true;
+				}
+				unlockIframesByCategory('preferences');
 			}
-			if (consent.analytics && !scriptsLoaded.analytics) {
-				loadAnalyticsPlatforms();
-				injectTemplateScripts('rgcookies-tpl-analytics');
-				unlockInterceptedScripts('analytics');
-				scriptsLoaded.analytics = true;
+			if (consent.analytics) {
+				if (!scriptsLoaded.analytics) {
+					loadAnalyticsPlatforms();
+					injectTemplateScripts('rgcookies-tpl-analytics');
+					unlockInterceptedScripts('analytics');
+					scriptsLoaded.analytics = true;
+				}
+				unlockIframesByCategory('analytics');
 			}
 			if (consent.marketing) {
 				if (!scriptsLoaded.marketing) {
@@ -321,7 +389,7 @@
 					unlockInterceptedScripts('marketing');
 					scriptsLoaded.marketing = true;
 				}
-				unlockIframes();
+				unlockIframesByCategory('marketing');
 			}
 		}
 

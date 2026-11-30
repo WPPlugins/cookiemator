@@ -4,7 +4,7 @@ Tags: cookies, gdpr, rgpd, consent, privacy
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,11 @@ Insert the shortcode `[rgcookies_declaration]` inside the content of your Cookie
 4. Multi-tab cookie preferences modal with granular selection by category and symmetrical buttons.
 
 == Changelog ==
+
+= 1.2.0 =
+* Live Frontend Probe Scanner: Added a secure admin-only probe mode (`?rgcookies_probe=1`) using a hidden browser iframe to execute real JavaScript, trigger delayed scripts, inspect network resource entries (`performance.getEntriesByType('resource')`) behind Google Tag Manager, and capture `Local Storage` and `Session Storage` keys.
+* Dynamic Catalog-Driven Auto-Blocker & DOM MutationObserver: Connected server-side script/iframe blocking rules directly to the scanned cookie catalog providers and added a real-time `MutationObserver` on the frontend to intercept dynamically injected scripts and iframes prior to consent.
+* Added automatic detection signatures for HubSpot, Brevo, Metricool, Calendly, Tawk.to, and Crisp Chat.
 
 = 1.1.2 =
 * Expanded the deep cookie scanner signatures to automatically detect and classify common WordPress and WooCommerce ecosystem cookies and storage entries: Cloudflare (`__cf_bm`, `cf_clearance`), Wordfence (`wfwaf-authcookie-*`, `wf_loginalerted_*`), Contact Form 7 (`wpcf7_*`), MailerLite (`mailerlite:webform:shown:*`, `ml_guid`), Elementor (`elementor`), and WooCommerce (`woocommerce_recently_viewed`, `store_notice*`).
