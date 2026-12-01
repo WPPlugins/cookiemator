@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cookiemator
  * Description: Gestión avanzada de cookies RGPD/AEPD en 2 capas con bloqueo preventivo, Consent Mode v2, escáner híbrido (automático/manual), tareas programadas WP-Cron y auditoría de consentimientos.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: RaMGoN
@@ -96,8 +96,8 @@ class RGCOOKIES_Consent_Manager {
 		if ( function_exists( 'wp_enqueue_media' ) ) {
 			wp_enqueue_media();
 		}
-		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.2.1' );
-		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.2.1', true );
+		wp_enqueue_style( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/css/admin.css', [], '1.2.2' );
+		wp_enqueue_script( 'rgcookies-admin', plugin_dir_url( __FILE__ ) . 'assets/js/admin.js', [], '1.2.2', true );
 		wp_localize_script( 'rgcookies-admin', 'RAMGONCookieConsentAdmin', [
 			'optionName' => $this->option_name,
 			'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
@@ -113,7 +113,7 @@ class RGCOOKIES_Consent_Manager {
 			$font_url = add_query_arg( [ 'family' => $font_slug, 'display' => 'swap' ], 'https://fonts.googleapis.com/css2' );
 			wp_enqueue_style( 'rgcookies-google-font', esc_url_raw( $font_url ), [], '1.0.2' );
 		}
-		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.2.1' );
+		wp_enqueue_style( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/css/frontend.css', [], '1.2.2' );
 		$font = in_array( $settings['font_family'], $custom_fonts, true ) ? $settings['font_family'] . ', system-ui, -apple-system, sans-serif' : 'inherit';
 		$modal_width = 'compact' === $settings['banner_size'] ? '560px' : ( 'wide' === $settings['banner_size'] ? '900px' : '740px' );
 		$logo_height = min( 100, max( 20, absint( $settings['logo_height'] ) ) );
@@ -130,8 +130,8 @@ class RGCOOKIES_Consent_Manager {
 		}
 		$css_vars .= '}';
 		wp_add_inline_style( 'rgcookies-frontend', $css_vars );
-		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.2.1', false );
-		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.2.1', true );
+		wp_enqueue_script( 'rgcookies-consent-mode', plugin_dir_url( __FILE__ ) . 'assets/js/consent-mode.js', [], '1.2.2', false );
+		wp_enqueue_script( 'rgcookies-frontend', plugin_dir_url( __FILE__ ) . 'assets/js/frontend.js', [], '1.2.2', true );
 		wp_localize_script( 'rgcookies-consent-mode', 'RAMGonConsentMode', [
 			'enabled' => ! empty( $settings['enable_gcm_v2'] ) && '1' === $settings['enable_gcm_v2'],
 			'urlPassthrough' => ! empty( $settings['gcm_url_passthrough'] ) && '1' === $settings['gcm_url_passthrough'],
@@ -190,8 +190,13 @@ class RGCOOKIES_Consent_Manager {
 
 	public function reschedule_cron( $frequency ) {
 		$timestamp = wp_next_scheduled( 'rgcookies_periodic_scan_cron_hook' );
-		if ( $timestamp ) {
+		while ( $timestamp ) {
 			wp_unschedule_event( $timestamp, 'rgcookies_periodic_scan_cron_hook' );
+			$timestamp = wp_next_scheduled( 'rgcookies_periodic_scan_cron_hook' );
+		}
+
+		if ( 'never' === $frequency ) {
+			return;
 		}
 
 		$allowed       = [ 'daily', 'weekly', 'monthly' ];
@@ -207,9 +212,16 @@ class RGCOOKIES_Consent_Manager {
 		if ( get_option( 'rgcookies_db_version' ) !== $this->table_version ) {
 			$this->create_audit_table();
 		}
-		if ( ! wp_next_scheduled( 'rgcookies_periodic_scan_cron_hook' ) ) {
-			$settings = $this->get_settings();
-			$this->reschedule_cron( isset( $settings['scan_frequency'] ) ? $settings['scan_frequency'] : 'weekly' );
+		$settings = $this->get_settings();
+		$freq     = isset( $settings['scan_frequency'] ) ? $settings['scan_frequency'] : 'weekly';
+		if ( 'never' === $freq ) {
+			$ts = wp_next_scheduled( 'rgcookies_periodic_scan_cron_hook' );
+			while ( $ts ) {
+				wp_unschedule_event( $ts, 'rgcookies_periodic_scan_cron_hook' );
+				$ts = wp_next_scheduled( 'rgcookies_periodic_scan_cron_hook' );
+			}
+		} elseif ( ! wp_next_scheduled( 'rgcookies_periodic_scan_cron_hook' ) ) {
+			$this->reschedule_cron( $freq );
 		}
 	}
 
@@ -815,9 +827,13 @@ class RGCOOKIES_Consent_Manager {
 		}
 
 		$old_settings = $this->get_settings();
-		$new_freq     = isset( $input['scan_frequency'] ) ? sanitize_text_field( wp_unslash( $input['scan_frequency'] ) ) : 'weekly';
+		$allowed_freqs = [ 'daily', 'weekly', 'monthly', 'never' ];
+		$raw_freq      = isset( $input['scan_frequency'] ) ? sanitize_text_field( wp_unslash( $input['scan_frequency'] ) ) : 'weekly';
+		$new_freq      = in_array( $raw_freq, $allowed_freqs, true ) ? $raw_freq : 'weekly';
 		if ( $old_settings['scan_frequency'] !== $new_freq ) {
 			$this->reschedule_cron( $new_freq );
+		} elseif ( 'never' === $new_freq && wp_next_scheduled( 'rgcookies_periodic_scan_cron_hook' ) ) {
+			$this->reschedule_cron( 'never' );
 		}
 		$input['scan_frequency'] = $new_freq;
 		$input['last_scan_time'] = isset( $old_settings['last_scan_time'] ) ? $old_settings['last_scan_time'] : 'Nunca';
@@ -1128,7 +1144,7 @@ class RGCOOKIES_Consent_Manager {
 					<path d="M 151 154 A 27 27 0 0 1 199 154 A 28 26 0 0 0 151 154 Z" fill="#34d399" opacity="0.35"/>
 					<path d="M 161.5 168.5 L 171 178 L 189.5 159.5" fill="none" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
 				</svg>
-				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.2.1 por <strong>RaMGoN</strong></small></span>
+				<span>Cookiemator <small style="font-size:13px;color:#64748b;font-weight:normal;">v1.2.2 por <strong>RaMGoN</strong></small></span>
 			</h1>
 			<p style="margin-top:0;color:#475569;">Gestión avanzada de privacidad en 2 capas (<strong>Guía AEPD / RGPD</strong>) con <strong>Escáner Automático Periódico</strong> y bloqueo preventivo.</p>
 
@@ -1506,6 +1522,7 @@ class RGCOOKIES_Consent_Manager {
 									<option value="daily" <?php selected( $settings['scan_frequency'], 'daily' ); ?>>Cada día (Diario)</option>
 									<option value="weekly" <?php selected( $settings['scan_frequency'], 'weekly' ); ?>>Una vez por semana (Semanal - Por defecto)</option>
 									<option value="monthly" <?php selected( $settings['scan_frequency'], 'monthly' ); ?>>Una vez al mes (Mensual)</option>
+									<option value="never" <?php selected( $settings['scan_frequency'], 'never' ); ?>>Nunca</option>
 								</select>
 								<p class="description" style="margin-top:6px;">⏱️ <strong>Última vez que se escaneó la web:</strong> <span id="rgcookies-last-scan-label" style="color:#0f172a;font-weight:600;"><?php echo esc_html( $settings['last_scan_time'] ); ?></span></p>
 							</td>
@@ -1818,6 +1835,11 @@ class RGCOOKIES_Consent_Manager {
 	}
 
 	public function run_automated_background_scan() {
+		$settings = $this->get_settings();
+		if ( isset( $settings['scan_frequency'] ) && 'never' === $settings['scan_frequency'] ) {
+			$this->reschedule_cron( 'never' );
+			return;
+		}
 		$urls = $this->get_all_scannable_urls( 20 );
 		$this->perform_deep_scan( '', [], $urls, false, [] );
 	}
@@ -1843,6 +1865,26 @@ class RGCOOKIES_Consent_Manager {
 							'duration' => sanitize_text_field( isset( $c_item['duration'] ) ? $c_item['duration'] : '1 año' ),
 							'type'     => sanitize_text_field( isset( $c_item['type'] ) ? $c_item['type'] : 'HTTP Cookie' ),
 							'origin'   => ( 'manual' === $origin ) ? 'manual' : 'auto',
+						];
+					}
+				}
+			}
+		}
+
+		// Garantizar que todas las cookies manuales previamente guardadas en ajustes se mantengan siempre intactas
+		if ( ! empty( $settings['scanned_cookies'] ) && is_array( $settings['scanned_cookies'] ) ) {
+			foreach ( $settings['scanned_cookies'] as $saved_c ) {
+				if ( ! empty( $saved_c['name'] ) && isset( $saved_c['origin'] ) && 'manual' === $saved_c['origin'] ) {
+					$m_name = sanitize_text_field( $saved_c['name'] );
+					if ( ! isset( $preserved_cookies[ $m_name ] ) ) {
+						$preserved_cookies[ $m_name ] = [
+							'name'     => $m_name,
+							'category' => $this->normalize_category_slug( isset( $saved_c['category'] ) ? $saved_c['category'] : 'necessary' ),
+							'provider' => sanitize_text_field( isset( $saved_c['provider'] ) ? $saved_c['provider'] : $host ),
+							'desc'     => sanitize_text_field( isset( $saved_c['desc'] ) ? $saved_c['desc'] : '' ),
+							'duration' => sanitize_text_field( isset( $saved_c['duration'] ) ? $saved_c['duration'] : '1 año' ),
+							'type'     => sanitize_text_field( isset( $saved_c['type'] ) ? $saved_c['type'] : 'HTTP Cookie' ),
+							'origin'   => 'manual',
 						];
 					}
 				}
@@ -1881,7 +1923,7 @@ class RGCOOKIES_Consent_Manager {
 				'limit_response_size' => 1048576,
 				'sslverify'           => false,
 				'headers'             => [
-					'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Cookiemator-Scanner/1.2.1',
+					'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Cookiemator-Scanner/1.2.2',
 					'Accept'        => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
 					'Cache-Control' => 'no-cache',
 				],

@@ -184,8 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				const m = el.name.match(/\[([a-z_]+)\]$/);
 				if (m) item[m[1]] = el.value.trim();
 			});
-			if (item.name) {
-				if (!item.origin) item.origin = 'manual';
+			if (item.name && item.origin === 'manual') {
 				list.push(item);
 			}
 		});

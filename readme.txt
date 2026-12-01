@@ -4,7 +4,7 @@ Tags: cookies, gdpr, rgpd, consent, privacy
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,10 @@ Insert the shortcode `[rgcookies_declaration]` inside the content of your Cookie
 4. Multi-tab cookie preferences modal with granular selection by category and symmetrical buttons.
 
 == Changelog ==
+
+= 1.2.2 =
+* Added a "Never" (`never`) option to the automatic scan frequency selector to completely disable scheduled WP-Cron scans while keeping manual scans available.
+* Ensured manual cookies (`origin === 'manual'`) are always preserved across both manual and automatic scans, while obsolete `auto` cookies not detected during the scan are removed.
 
 = 1.2.1 =
 * Limited the default initial cookie catalog to native WordPress and Cookiemator cookies (`rgcookies_consent`, `wordpress_test_cookie`, `wordpress_logged_in_*`, `wordpress_sec_*`, `wp-settings-*`) instead of preloading third-party analytics, advertising, or video cookies.
